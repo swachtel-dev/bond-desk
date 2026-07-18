@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Rate-Shock Bond Desk — Financial Markets and Institutions</title>
+</head>
+<body>
+<style>
+  :root{
+    --ground:#f4f6f9;--surface:#fff;--surface-2:#eef2f6;--border:#dae1ea;
+    --ink:#1a2230;--muted:#586274;--faint:#8b95a4;--accent:#0f5a72;--accent-br:#0b7ea0;
+    --up:#2b8a5b;--up-bg:#e3f2e9;--down:#b8433a;--down-bg:#f7e2df;--gold:#a9720c;--gold-bg:#f8eed6;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    --shadow:0 1px 2px rgba(20,30,50,.06),0 4px 16px rgba(20,30,50,.05);
+  }
+  @media(prefers-color-scheme:dark){:root{
+    --ground:#0e1319;--surface:#161d26;--surface-2:#1e2732;--border:#2a3542;--ink:#e7ecf3;--muted:#a3adbb;--faint:#6d7887;
+    --accent:#43a7c4;--accent-br:#5cc0da;--up:#4fb37e;--up-bg:#16301f;--down:#e0685e;--down-bg:#361c19;--gold:#d29a3a;--gold-bg:#33280f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);}}
+  :root[data-theme="light"]{--ground:#f4f6f9;--surface:#fff;--surface-2:#eef2f6;--border:#dae1ea;--ink:#1a2230;--muted:#586274;--faint:#8b95a4;--accent:#0f5a72;--accent-br:#0b7ea0;--up:#2b8a5b;--up-bg:#e3f2e9;--down:#b8433a;--down-bg:#f7e2df;--gold:#a9720c;--gold-bg:#f8eed6;--shadow:0 1px 2px rgba(20,30,50,.06),0 4px 16px rgba(20,30,50,.05);}
+  :root[data-theme="dark"]{--ground:#0e1319;--surface:#161d26;--surface-2:#1e2732;--border:#2a3542;--ink:#e7ecf3;--muted:#a3adbb;--faint:#6d7887;--accent:#43a7c4;--accent-br:#5cc0da;--up:#4fb37e;--up-bg:#16301f;--down:#e0685e;--down-bg:#361c19;--gold:#d29a3a;--gold-bg:#33280f;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px;}
+  h1{font-family:var(--serif);font-weight:600;font-size:27px;margin:0 0 4px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:14.5px;margin:0;}
+  .progress{display:flex;gap:6px;margin:18px 0 8px;}
+  .pip{flex:1;height:6px;border-radius:3px;background:var(--border);}
+  .pip.done{background:var(--up);} .pip.now{background:var(--accent-br);}
+  .scorebar{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .scorebar b{color:var(--ink);font-variant-numeric:tabular-nums;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;margin:14px 0;}
+  .panel h2{font-family:var(--sans);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600;}
+  .brief .mtitle{font-family:var(--serif);font-size:20px;font-weight:600;margin:0 0 8px;}
+  .brief p{font-size:14.5px;margin:8px 0;}
+  .learn{font-size:13.5px;background:var(--surface-2);border-left:3px solid var(--accent);border-radius:7px;padding:10px 13px;margin:10px 0 0;}
+  .learn b{color:var(--accent-br);}
+  .goal{font-size:14px;background:var(--gold-bg);border-radius:8px;padding:11px 14px;margin-top:12px;color:var(--ink);}
+  .goal b{color:var(--gold);}
+  .tblwrap{overflow-x:auto;}
+  table{border-collapse:collapse;width:100%;font-size:13px;}
+  th,td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  th:first-child,td:first-child{text-align:left;}
+  th{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  td.bond{font-weight:600;} td .tenor{display:block;font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:400;}
+  .qty{display:inline-flex;align-items:center;}
+  .qty .fine{width:24px;height:30px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);cursor:pointer;font-size:15px;line-height:1;}
+  .qty .fine:first-child{border-radius:6px 0 0 6px;} .qty .fine:last-child{border-radius:0 6px 6px 0;}
+  .qty .fine:disabled{opacity:.35;cursor:default;}
+  .qin{width:48px;height:30px;text-align:center;font-family:var(--mono);font-size:13px;border:1px solid var(--border);border-left:none;border-right:none;background:var(--surface);color:var(--ink);-moz-appearance:textfield;appearance:textfield;}
+  .qin::-webkit-outer-spin-button,.qin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .qin:focus{outline:2px solid var(--accent-br);outline-offset:-1px;position:relative;z-index:1;}
+  .qty .fine:focus-visible{outline:2px solid var(--accent-br);outline-offset:-1px;position:relative;z-index:1;}
+  .alloc{display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px;font-family:var(--mono);font-size:12.5px;}
+  .alloc .bar{flex:1;height:8px;background:var(--border);border-radius:4px;margin:0 12px;overflow:hidden;}
+  .alloc .bar span{display:block;height:100%;background:var(--accent-br);border-radius:4px;transition:width .15s;}
+  .alloc b{color:var(--ink);} .alloc .over{color:var(--down);}
+  .preview{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0 4px;}
+  .pv{background:var(--surface-2);border-radius:9px;padding:11px 13px;}
+  .pv .l{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);}
+  .pv .v{font-family:var(--serif);font-size:20px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .pv .v.up{color:var(--up);} .pv .v.down{color:var(--down);}
+  .signal{font-size:13.5px;background:var(--surface-2);border-radius:8px;padding:11px 14px;margin:12px 0;border-left:3px solid var(--gold);}
+  .signal b{color:var(--gold);}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  button.go{font-family:var(--sans);font-size:14px;font-weight:600;padding:11px 20px;border-radius:9px;border:none;background:var(--accent-br);color:#fff;cursor:pointer;}
+  button.go:hover{filter:brightness(1.08);} button.go:disabled{opacity:.45;cursor:default;}
+  button.ghost{font-family:var(--sans);font-size:13px;padding:10px 15px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;}
+  button:focus-visible,.qty button:focus-visible{outline:2px solid var(--accent-br);outline-offset:2px;}
+  .result{border-radius:10px;padding:16px 18px;margin-top:4px;}
+  .result.win{background:var(--up-bg);} .result.lose{background:var(--down-bg);}
+  .result .rtitle{font-family:var(--serif);font-size:19px;font-weight:600;margin:0 0 6px;}
+  .result.win .rtitle{color:var(--up);} .result.lose .rtitle{color:var(--down);}
+  .result p{font-size:14px;margin:8px 0;}
+  .coach{background:var(--surface);border-radius:8px;padding:12px 14px;margin-top:10px;font-size:13.5px;border-left:3px solid var(--accent);}
+  .coach b{color:var(--accent-br);}
+  .mcq{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin-top:10px;}
+  .mcqq{font-size:13.5px;font-weight:600;margin-bottom:9px;}
+  .mcqq .qk{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-br);display:block;margin-bottom:3px;}
+  .mcqops{display:flex;flex-direction:column;gap:7px;}
+  .mcqop{text-align:left;font-family:var(--sans);font-size:13px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--ink);cursor:pointer;}
+  .mcqop:hover:not(:disabled){border-color:var(--accent-br);}
+  .mcqop:disabled{cursor:default;}
+  .mcqop.correct{background:var(--up-bg);border-color:var(--up);color:var(--up);font-weight:600;}
+  .mcqop.wrong{background:var(--down-bg);border-color:var(--down);color:var(--down);}
+  .mcqfb{font-size:12.5px;margin-top:9px;line-height:1.5;}
+  .mcqfb.ok{color:var(--up);} .mcqfb.no{color:var(--down);} .mcqfb b{color:inherit;}
+  .reflect textarea{width:100%;min-height:120px;font-family:var(--sans);font-size:14px;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--ground);color:var(--ink);resize:vertical;line-height:1.5;}
+  .wordct{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:6px;text-align:right;}
+  .wordct.inrange{color:var(--up);}
+  .note{font-size:12px;color:var(--faint);margin-top:10px;line-height:1.5;}
+  .hidden{display:none;}
+  /* teaching layer */
+  .intro .introbody p{font-size:15px;margin:11px 0;}
+  .intro .introbody p:first-child{margin-top:0;}
+  .plainbox{font-size:14.5px;background:var(--surface-2);border-radius:8px;padding:12px 14px;margin:2px 0 12px;border-left:3px solid var(--accent-br);}
+  .plainbox b{color:var(--accent-br);}
+  .tutorial{font-size:13.5px;background:var(--gold-bg);border-radius:9px;padding:13px 15px;margin:0 0 14px;border-left:3px solid var(--gold);line-height:1.55;}
+  .tutorial .th{font-weight:700;color:var(--gold);display:block;margin-bottom:5px;}
+  .tutorial ol{margin:8px 0 0;padding-left:20px;} .tutorial li{margin:6px 0;}
+  .explain{margin:14px 0 2px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);overflow:hidden;}
+  .explain summary{cursor:pointer;font-size:13px;font-weight:600;padding:11px 14px;color:var(--accent-br);list-style:none;}
+  .explain summary::-webkit-details-marker{display:none;}
+  .explain summary::before{content:"?  ";font-family:var(--mono);}
+  .explain[open] summary{border-bottom:1px solid var(--border);}
+  .explain summary:focus-visible{outline:2px solid var(--accent-br);outline-offset:-2px;}
+  .explain .ebody{padding:6px 15px 13px;font-size:13px;}
+  .explain dl{margin:0;} .explain dt{font-weight:600;margin-top:10px;color:var(--ink);}
+  .explain dd{margin:2px 0 0;color:var(--muted);line-height:1.5;}
+  .mathcard summary::before{content:"\0192\00a0\00a0";font-family:var(--serif);font-style:italic;}
+  .mathcard .ebody p{margin:9px 0;line-height:1.55;}
+  .mathf{font-family:var(--mono);font-size:12.5px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:9px 11px;color:var(--ink);overflow-x:auto;}
+  .mathul{margin:6px 0 0;padding-left:18px;} .mathul li{margin:4px 0;font-size:12.5px;}
+  .term{border-bottom:1px dotted var(--faint);cursor:help;}
+  .term:hover{border-bottom-color:var(--accent-br);}
+  .term:focus-visible{outline:2px solid var(--accent-br);outline-offset:2px;border-radius:2px;}
+  #glossTip{position:absolute;z-index:9999;max-width:262px;background:var(--ink);color:var(--surface);font-family:var(--sans);font-size:12.5px;line-height:1.45;padding:9px 12px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.28);opacity:0;transform:translateY(3px);pointer-events:none;transition:transform .12s ease;left:0;top:0;}
+  #glossTip.show{opacity:1;transform:translateY(0);}
+  .done-recap{font-family:var(--serif);font-size:18px;line-height:1.5;margin:4px 0 14px;}
+  .done-stat{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px;}
+  .done-stat .s{flex:1;min-width:150px;background:var(--surface-2);border-radius:9px;padding:12px 14px;}
+  .done-stat .s .l{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);}
+  .done-stat .s .v{font-family:var(--serif);font-size:22px;font-weight:600;margin-top:4px;}
+  .copied{font-family:var(--mono);font-size:11px;color:var(--up);align-self:center;}
+  @media(max-width:560px){.preview{grid-template-columns:1fr;}h1{font-size:22px;}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">FINAN III &middot; Unit 3 &middot; Trading Game</p>
+  <h1>The Rate-Shock Bond Desk</h1>
+  <p class="sub">You run a bond desk with a fixed book of capital. The Fed moves, the yield curve shifts, your book reprices. Position it right across six missions.</p>
+  <div class="progress" id="progress"></div>
+  <div class="scorebar"><span>Mission <b id="mnum">1</b> of <b id="mtot">6</b></span><span>Desk P&amp;L: <b id="score">$0</b></span></div>
+
+  <div class="panel intro" id="welcomePanel">
+    <h2>Start here</h2>
+    <div class="introbody">
+      <p>A bond is a loan you make. You hand over cash today, and the borrower pays you back over time with interest. That is all a bond is.</p>
+      <p>Here is the one idea that runs through this whole game: when interest rates go up, the bonds you already own are worth less, because brand-new bonds now pay more than yours. And the bonds that take the longest to pay you back lose the most.</p>
+      <p>You will run a small desk of bonds across six short missions. Each time, the Federal Reserve or the market makes a move that pushes rates around, and you will watch your choices help or hurt you. No finance background needed. Every new word is explained the first time it shows up, so hover, tap, or keyboard-focus any word with a dotted underline for a plain-language definition. Try it now on duration, the idea you will lean on the most.</p>
+    </div>
+    <div class="actions"><button class="go" id="startGame">I am ready, begin</button></div>
+  </div>
+
+  <div class="panel brief hidden" id="briefPanel">
+    <h2 id="briefKicker">Mission briefing</h2>
+    <div class="mtitle" id="mtitle"></div>
+    <div class="plainbox" id="plain"></div>
+    <div id="briefBody"></div>
+    <div class="learn" id="learn"></div>
+    <div class="goal" id="goal"></div>
+    <div class="actions"><button class="go" id="startMission">Take the desk</button></div>
+  </div>
+
+  <div class="panel hidden" id="tradePanel">
+    <h2>Position your book</h2>
+    <div class="tutorial hidden" id="tutorial"></div>
+    <div class="signal" id="signal"></div>
+    <details class="explain" id="explain">
+      <summary>What am I looking at? Columns and buttons, in plain words</summary>
+      <div class="ebody"><dl>
+        <dt>Each row is one kind of bond.</dt><dd>The name tells you who is borrowing and how long until they finish paying you back. Longer bonds swing more in price when rates move.</dd>
+        <dt>Yield</dt><dd>The yearly return you earn on that bond at today's price, as a percent. Higher yield usually means more risk.</dd>
+        <dt>Price</dt><dd>What one unit of the bond costs right now, quoted per 100 of par (its face value, the amount repaid at the end).</dd>
+        <dt>Mod. dur (modified duration)</dt><dd>Roughly how many percent the price drops if that bond's yield rises by one point. A 2 means small moves, a 16 means large moves. This is the risk dial.</dd>
+        <dt>Units and the number box</dt><dd>How many units of each bond you hold. Type a number straight into the box, or use the small minus and plus buttons to fine-tune by one. You have a fixed budget of 40 units and must place all 40 before you can lock in.</dd>
+        <dt>Value</dt><dd>Price times units, the dollar size of that holding.</dd>
+        <dt>The three tiles below the table</dt><dd>A live preview of your whole book: its weighted duration, and what happens to its value if rates rise or fall by one point. Watch these change as you trade. In the last mission one tile instead shows how much of your book sits in the risky corporate bond.</dd>
+        <dt>Lock in and advance the clock</dt><dd>Locks your positions and reveals the move, then scores the result. It stays off until all 40 units are placed.</dd>
+      </dl></div>
+    </details>
+    <div class="tblwrap"><table><thead><tr>
+      <th>Bond</th><th>Yield</th><th>Price</th><th>Mod. dur</th><th>Units</th><th>Value</th>
+    </tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="alloc"><span>Book: <b id="allocN">0</b> / <b id="bookSize">40</b> units</span><span class="bar"><span id="allocFill" style="width:0%"></span></span><span id="allocMsg"></span></div>
+    <div class="preview">
+      <div class="pv"><div class="l">Weighted duration</div><div class="v" id="pvDur">0.0</div></div>
+      <div class="pv"><div class="l" id="pvUpL">If rates +1%</div><div class="v" id="pvUp">$0</div></div>
+      <div class="pv"><div class="l" id="pvDownL">If rates &minus;1%</div><div class="v" id="pvDown">$0</div></div>
+    </div>
+    <details class="explain mathcard" id="mathcard">
+      <summary>Show the math (optional)</summary>
+      <div class="ebody" id="mathbody"></div>
+    </details>
+    <p class="note" id="tradeHint"></p>
+    <div class="actions"><button class="go" id="lockIn" disabled>Lock in and advance the clock</button></div>
+  </div>
+
+  <div class="panel hidden" id="resultPanel">
+    <div class="result" id="resultBox">
+      <div class="rtitle" id="rtitle"></div>
+      <div id="rbody"></div>
+      <div class="coach" id="coach"></div>
+    </div>
+    <div id="mcqWrap"></div>
+    <div class="actions" id="resultActions"></div>
+  </div>
+
+  <div class="panel hidden reflect" id="endPanel">
+    <h2>Desk closed</h2>
+    <p style="font-size:14px;margin:0 0 10px" id="grade"></p>
+    <p style="font-size:14px;margin:0 0 10px">Draft your Week 3 desk note below. This box is a <b>scratchpad</b>, so nothing here is graded or submitted. When you are happy with it, copy it out and paste it into the separate <b>Week 3 assignment</b>, which is where you actually hand it in.</p>
+    <p style="font-size:14px;margin:0 0 10px">In <b>150 to 250 words</b>: use <b>duration</b> to explain why long-maturity bonds moved most; contrast a hike (which flattens the curve) with a cut (which steepens it) and how you positioned for each; and explain what happened to the corporate bond in the risk-off shock and what that teaches about reaching for yield.</p>
+    <textarea id="reflection" placeholder="Draft your desk note here, then copy it into the Week 3 assignment to submit."></textarea>
+    <div class="wordct" id="wordct">0 words</div>
+    <div class="actions"><button class="go" id="finishBtn">Finish and see my summary</button></div>
+    <p class="note">This scratchpad does not submit anything to the LMS. It is a place to draft; the graded hand-in is the separate Week 3 assignment.</p>
+  </div>
+
+  <div class="panel hidden" id="donePanel">
+    <h2>Desk closed &middot; the one big idea</h2>
+    <p class="done-recap" id="doneBig"></p>
+    <div class="done-stat">
+      <div class="s"><div class="l">Missions cleared</div><div class="v" id="doneCleared"></div></div>
+      <div class="s"><div class="l">Desk P&amp;L</div><div class="v" id="doneScore"></div></div>
+      <div class="s"><div class="l">Rank</div><div class="v" id="doneRank"></div></div>
+    </div>
+    <p style="font-size:14px;margin:14px 0 6px">Your draft desk note is ready. Copy it, then paste it into the <b>Week 3 assignment</b> to hand it in. Submitting there, not here, is what counts for your grade.</p>
+    <div class="actions">
+      <button class="go" id="copyNote">Copy my draft note</button>
+      <button class="ghost" id="backToDraft">Back to my draft</button>
+      <span class="copied hidden" id="copiedMsg">Copied to clipboard</span>
+    </div>
+    <p class="note">Nothing on this page is sent to the LMS. The scratchpad and this summary are yours; the graded submission is the Week 3 assignment.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function price(c,yrs,y,face){face=face||100;var cp=c*face,p=0,t;for(t=1;t<=Math.floor(yrs);t++)p+=cp/Math.pow(1+y,t);p+=face/Math.pow(1+y,yrs);return p;}
+  function modDur(c,yrs,y,face){face=face||100;var cp=c*face,pv=0,w=0,t,d;for(t=1;t<=Math.floor(yrs);t++){d=cp/Math.pow(1+y,t);pv+=d;w+=t*d;}var df=face/Math.pow(1+y,yrs);pv+=df;w+=yrs*df;return (w/pv)/(1+y);}
+  var BONDS={
+    tbill:{name:"3-mo T-bill",yrs:0.25,cpn:0},t2:{name:"2-yr Treasury",yrs:2,cpn:0.045},
+    t5:{name:"5-yr Treasury",yrs:5,cpn:0.043},t10:{name:"10-yr Treasury",yrs:10,cpn:0.044},
+    t30:{name:"30-yr Treasury",yrs:30,cpn:0.046},corp:{name:"10-yr Corporate (BBB)",yrs:10,cpn:0.059,corp:true}
+  };
+  var BASEY={tbill:0.05,t2:0.045,t5:0.043,t10:0.044,t30:0.046,corp:0.059};
+  var SCN={
+    hike:{label:"Hike and hawkish talk",note:"short rates rise most, so the curve flattens",fn:function(y){return y<=1?0.0075:y<=5?0.005:0.0025;},spread:0},
+    cut:{label:"Cut and dovish talk",note:"short rates fall most, so the curve steepens",fn:function(y){return y<=1?-0.0075:y<=5?-0.005:-0.0025;},spread:0},
+    parallel:{label:"Surprise +1% across the curve",note:"every yield rises one point",fn:function(){return 0.01;},spread:0},
+    riskoff:{label:"Risk-off shock",note:"Treasuries rally, but credit spreads blow out",fn:function(){return -0.003;},spread:0.02},
+    softland:{label:"Soft landing",note:"cooling inflation pulls long yields down while the front stays anchored, so the curve bull-flattens",fn:function(y){return y<=0.25?-0.0003:y<=2?-0.0008:y<=5?-0.0015:y<=10?-0.0025:-0.003;},spread:0},
+    bearsteep:{label:"Bear steepener",note:"long yields rise more than short ones, so the curve steepens as it sells off",fn:function(y){return y<=0.25?0.0005:y<=2?0.001:y<=5?0.003:y<=10?0.006:0.011;},spread:0}
+  };
+  var BOOK=40;
+  var MISSIONS=[
+    {title:"Duration is risk",
+      plain:"Your desk starts with all of its money in the longest bond, the one that gets hurt most when rates rise. A rate rise is coming, and this time you are told about it in advance. Your job is to move money into shorter bonds so the loss stays small.",
+      tutorial:"<span class='th'>First-move walk-through</span>Right now all 40 of your units sit in the 30-year bond. Look at its Mod. dur column: it is near 16, meaning a 1% rate rise knocks roughly that many percent off its price. The 2-year is near 2, so it barely flinches. Same rate move, far less damage.<ol><li>In the 30-year row, type a smaller number into its box (or tap the small minus) to sell some of it.</li><li>Type units into the 2-year row to buy the safer, shorter bond with that room.</li><li>Watch the <b>If rates +1%</b> tile below: as you shift toward the 2-year, the loss shrinks toward zero.</li><li>Once all 40 units are placed, the <b>Lock in</b> button switches on. There is no wrong click here, so experiment.</li></ol>",
+      body:"Every bond loses value when rates rise, but not equally. You inherit a book stuffed entirely into 30-year bonds, and a 1% hike is coming. It is not a secret. Reposition the same 40 units so the hit is small.",
+      learn:"<b>Modified duration</b> is roughly the percent a bond's price falls if its yield rises one point. The 30-year sits near 16, the 2-year near 2. Same 1% move, about eight times the damage. You cannot hold cash here, so the game is where on the curve you sit.",
+      tradable:["t2","t10","t30"],start:{t30:40},scenario:"parallel",known:true,
+      hint:"The move is a known +1% parallel shift. Shift the book toward the short end (the 2-year) to cushion it.",
+      goal:function(r){return r.pnl>=-120;},goalText:"Keep the loss above <b>&minus;$120</b> (the all-30-year book you were handed loses about $575).",
+      coach:function(){return "The 30-year did the damage. Its duration near 16 means a 1% rise takes roughly 14% off its price (the duration number, about 16%, is the linear estimate; convexity softens the realized move), against about 2% for the 2-year. Shifting toward the short end is how a desk dials down rate risk. That trade-off, yield versus duration risk, is the heart of fixed income.";},
+      mcq:{q:"Which bond on your desk carries the most rate risk?",options:["The 2-year Treasury","The 10-year Treasury","The 30-year Treasury"],answer:2,explain:"It has the highest modified duration, near 16, so its price moves most for a given change in yield. That is exactly why the all-30-year book bled so hard."}},
+    {title:"Read the signal: which way?",
+      plain:"This time nobody tells you which way rates will move. You get a short research note instead. Read it, decide whether rates are about to rise or fall, and set your bonds to match. Here the clues point clearly one way.",
+      body:"This time the Fed's move is hidden until you commit. Your research desk reads the data and hands you a signal. Infer the direction, then position your 40 units for it.",
+      learn:"When rates rise, prices fall hardest at the long end. When the Fed is expected to <b>hike</b>, a bond desk shortens duration to limit the damage. Reading the signal and translating it into a curve position is the job.",
+      tradable:["t2","t5","t10","t30"],start:{t2:10,t5:10,t10:10,t30:10},scenario:"hike",known:false,
+      signal:"Research: inflation is running hot and the labor market is tight. A rate hike looks likely.",
+      hint:"A hike lifts every yield, so no all-long book can win. Shorten up toward the 2-year to lose the least and clear the bar.",
+      goal:function(r){return r.pnl>=-55;},goalText:"Read the signal and keep the loss above <b>&minus;$55</b> (the balanced book you were handed loses about $90).",
+      coach:function(){return "Hot inflation points to a hike, and a hike lifts every yield, so a long-only book cannot profit; the skill is losing the least. The hawkish move flattens the curve, but low duration still wins: the 2-year barely reprices while your 30s bleed. Turning a macro read into the right curve position is the whole game.";}},
+    {title:"The rally",
+      plain:"The move is hidden again, and the economy looks weak. Your job is to figure out what the Fed usually does when growth stalls, then position hard enough to make real money from it, not just to nudge in the right direction.",
+      body:"Another hidden move, another signal. This time the economy looks weak. What does the Fed do when growth stalls, and how far should a bond desk lean into it? A timid extension will not be enough.",
+      learn:"When the Fed is expected to <b>cut</b>, yields fall and bond prices rise, hardest at the long end. Expecting a cut, you <b>extend</b> duration to capture the rally. It is the mirror image of Mission 1, and here the bar rewards conviction.",
+      tradable:["tbill","t2","t5","t10","t30"],start:{tbill:20,t2:20},scenario:"cut",known:false,
+      signal:"Research: inflation is cooling and growth is weak. A rate cut looks likely.",
+      hint:"You are handed a short book that barely profits from a rally. If you believe the cut is coming, extend hard into the longest bonds; a token nudge will not clear the bar.",
+      goal:function(r){return r.pnl>=120;},goalText:"Position for the move and earn at least <b>+$120</b> (the short book you inherit earns only about $22).",
+      coach:function(){return "A weak economy points to cuts, and cuts rally bonds, hardest at the long end. Extending duration ahead of a cut is how a correct macro call gets paid, and the size of the bet matters: only a book with real long-end weight cleared the bar. Same instruments as Mission 1, opposite trade, because the direction flipped: duration is a friend when rates fall and an enemy when they rise.";}},
+    {title:"Mixed signals: strong jobs, cooling inflation",
+      plain:"The data is genuinely split. A strong jobs report argues for higher rates, while cooling inflation argues for lower ones. You have to decide which force wins, and where on the curve, then position for it. The move is hidden until you lock in.",
+      body:"Strong jobs and cooling inflation pull in opposite directions. Strong jobs is about today's economy. Cooling inflation is about the path of rates over many years. Which part of the curve does each one move? Infer the shape, then position your 40 units.",
+      learn:"Cooling inflation matters most to <b>long</b> bonds, whose value depends on years of future rates, so their yields fall and prices rise even while the front of the curve barely moves. That uneven move is a <b>flattening</b>. Reading which signal drives which maturity is the skill.",
+      tradable:["tbill","t2","t5","t10","t30"],start:{tbill:15,t2:15,t5:10},scenario:"softland",known:false,
+      signal:"Research: payrolls came in strong, but inflation is cooling faster than expected. The two signals point opposite ways. Read the tape and decide where the curve moves.",
+      hint:"Cooling inflation is a long-end story: it pulls long yields down and rallies long bonds, while the strong-jobs noise keeps the front pinned. Extend into the long end to capture it.",
+      goal:function(r){return r.pnl>=90;},goalText:"Read the split signal and earn at least <b>+$90</b> (the short book you were handed earns only about $9).",
+      coach:function(){return "Cooling inflation is a long-horizon story, so it rallied the long end hardest while the strong-jobs headline kept the front of the curve pinned. The curve flattened as it rallied. The trap was to hear strong jobs, read hawkish, and stay short; the deeper read was that the inflation path drives the long end. Matching the right signal to the right maturity is what got paid.";}},
+    {title:"The long end breaks loose",
+      plain:"This time the danger is not the Fed. The Fed looks on hold, so the short end will barely move, but long-term rates are climbing on their own as government borrowing surges. Figure out which bonds that punishes and get out of the way. The move is hidden until you lock in.",
+      body:"Rates do not only move when the Fed moves. Here the Fed is on hold, yet the long end is selling off as the government borrows heavily and big buyers step back. Which of your bonds is exposed to that, and which is safe?",
+      learn:"A <b>bear steepener</b> is when long yields rise more than short ones, so the curve steepens as it sells off. It hammers long bonds through their high <b>duration</b> while the front, anchored by the on-hold Fed, is barely touched. Rate risk is not only a Fed story.",
+      tradable:["tbill","t2","t5","t10","t30"],start:{t5:10,t10:10,t30:20},scenario:"bearsteep",known:false,
+      signal:"Research: the Fed looks on hold, yet long-term borrowing is surging and foreign buyers are stepping back. Pressure is building at the long end of the curve.",
+      hint:"The front is anchored because the Fed is on hold, but the long end is selling off hard. Move to the very short bonds (the T-bill and 2-year) and let the long-end damage pass you by.",
+      goal:function(r){return r.pnl>=-30;},goalText:"Infer where the damage lands and keep the loss above <b>&minus;$30</b> (the long-heavy book you inherit loses about $372).",
+      coach:function(){return "The Fed sat still, so the front barely moved, but the long end sold off hard and its high duration turned that into a big loss. The lesson is that rate risk is not only about Fed meetings: heavy borrowing, term premium, and who is buying can move the long end on their own. Sitting in the front let the steepening pass you by.";}},
+    {title:"Yield has a catch",
+      plain:"One bond on your desk pays a tempting high yield, but only because it carries extra risk of not being paid back. A scare is coming that punishes exactly that kind of risk. Your job is to rebuild the desk into safe government bonds, and to hold enough of them, so you come out well ahead when the fear hits.",
+      body:"The corporate bond pays a fat 5.9%, nearly 1.5 points above the 10-year Treasury, and you inherit a book heavy in it. Tempting. But this is the boss round: a risk-off shock is coming. Treasuries will rally as investors flee to safety, while credit spreads blow out and the corporate falls. Rebuild the book, and give it real duration, to come out ahead.",
+      learn:"That extra corporate yield is compensation for <b>credit risk</b>. In a crisis it is not free money; spreads widen exactly when you would want a cushion. Rotating into Treasuries, and into longer ones that rally hardest, is what carries you through the shock.",
+      tradable:["t2","t5","t10","t30","corp"],start:{corp:20,t2:5,t5:5,t10:5,t30:5},scenario:"riskoff",known:false,
+      signal:"Markets are jittery and a flight-to-quality shock could hit any moment. The corporate looks cheap for its yield. Choose carefully.",
+      hint:"In a risk-off shock the corporate falls as spreads blow out, while Treasuries rally, hardest at the long end. Rotate out of credit and into longer Treasuries; you will need real duration, not just an exit from the corporate.",
+      goal:function(r){return r.pnl>=150;},goalText:"Survive the shock and finish above <b>+$150</b> (the credit-heavy book you inherit loses about $185; rotating out of credit into longer Treasuries clears it).",
+      coach:function(){return "In the shock the corporate's spread blew out and it fell even as Treasuries rallied. The extra yield you were paid in calm times was the price of that risk, and it came due at the worst moment. Because the flight-to-quality lifted long Treasuries most, the winning book was not just out of credit, it was long duration in Treasuries. This is why reaching for yield bites in a crisis, and why desks hold safe assets they can lean on.";},
+      mcq:{q:"Treasuries rose in the shock but the corporate bond fell. Why?",options:["Its annual coupon was cancelled","Its credit spread widened as default fears rose","It had a shorter maturity than the Treasuries"],answer:1,explain:"A risk-off shock widens credit spreads, so the corporate repriced downward even as safe-haven demand pushed Treasury prices up. Same maturity, opposite move, because of credit risk."}}
+  ];
+
+  var mi=0,score=0,book={},passed=0;
+  var $=function(id){return document.getElementById(id);};
+
+  // ---- teaching layer: gloss every term the first time it appears in a panel ----
+  var GLOSS={
+    "modified duration":"Roughly the percent a bond's price falls if its yield rises by one point. Higher means bigger price swings.",
+    "yield curve":"A line showing yields for bonds from the shortest maturity to the longest.",
+    "credit risk":"The chance a company that borrowed from you fails to pay it back. Government bonds carry almost none.",
+    "flight-to-quality":"When frightened investors rush out of risky assets and into the safest ones, usually government bonds.",
+    "risk-off":"A moment of fear when investors sell risky assets and pile into safe ones.",
+    "bear steepener":"A sell-off where long-term yields rise more than short-term ones, so the yield curve gets steeper.",
+    "bull-flattens":"Yields fall, but long-term yields fall more than short-term ones, so the curve gets flatter.",
+    "flattening":"When short-term and long-term yields move closer together.",
+    "steepening":"When short-term and long-term yields spread further apart.",
+    "flattens":"Short-term and long-term yields move closer together.",
+    "steepens":"Short-term and long-term yields spread further apart.",
+    "term premium":"The extra yield long-term bonds pay to compensate you for the uncertainty of lending for many years.",
+    "duration":"A measure of how much a bond's price moves when rates change. Longer bonds have more of it, so they swing more.",
+    "corporate":"A bond issued by a company rather than the government. It pays more, but carries credit risk.",
+    "Treasuries":"Bonds issued by the U.S. government. Treated as the safest, with essentially no credit risk.",
+    "Treasury":"A bond issued by the U.S. government. Treated as the safest, with essentially no credit risk.",
+    "coupon":"The fixed interest payment a bond makes each year.",
+    "spreads":"The extra yield a corporate bond pays above a government bond, as pay for its risk. They widen in a crisis.",
+    "spread":"The extra yield a corporate bond pays above a government bond, as pay for its risk.",
+    "yield":"The yearly return you earn on a bond at its current price, shown as a percent.",
+    "par":"A bond's face value, the amount repaid at maturity, usually quoted as 100.",
+    "tenor":"How long until the bond finishes paying you back. Longer tenor means more duration.",
+    "convexity":"A small correction to duration: the real price move is a touch gentler than duration alone predicts."
+  };
+  function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+  var GKEYS=Object.keys(GLOSS).sort(function(a,b){return b.length-a.length;});
+  function glossify(root){
+    if(!root)return;var used={};
+    var nodes=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;
+    while(n=w.nextNode()){if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest(".term"))continue;if(n.nodeValue&&n.nodeValue.trim())nodes.push(n);}
+    nodes.forEach(function(node){
+      var cur=node;
+      while(cur&&cur.nodeValue){
+        var best=null;
+        GKEYS.forEach(function(term){
+          if(used[term])return;
+          var m=new RegExp("\\b"+escRe(term)+"\\b").exec(cur.nodeValue);
+          if(m&&(!best||m.index<best.idx))best={idx:m.index,matched:m[0],term:term};
+        });
+        if(!best)break;
+        var after=cur.splitText(best.idx),rest=after.splitText(best.matched.length);
+        var span=document.createElement("span");
+        span.className="term";span.tabIndex=0;span.setAttribute("role","button");
+        span.setAttribute("data-def",GLOSS[best.term]);
+        span.setAttribute("aria-label",best.matched+", definition: "+GLOSS[best.term]);
+        span.textContent=best.matched;
+        after.parentNode.replaceChild(span,after);
+        used[best.term]=true;cur=rest;
+      }
+    });
+  }
+
+  // ---- custom tooltip: mouse, keyboard, and touch, no native title ----
+  var tip=document.createElement("div");tip.id="glossTip";tip.setAttribute("role","tooltip");
+  document.body.appendChild(tip);
+  var tipFor=null;
+  function positionTip(el){
+    var r=el.getBoundingClientRect();
+    tip.style.left="0px";tip.style.top="0px";
+    var tr=tip.getBoundingClientRect();
+    var vw=document.documentElement.clientWidth;
+    var left=r.left+window.scrollX+(r.width/2)-(tr.width/2);
+    var top=r.top+window.scrollY-tr.height-9;
+    left=Math.max(window.scrollX+8,Math.min(left,window.scrollX+vw-tr.width-8));
+    if(r.top-tr.height-9<0)top=r.bottom+window.scrollY+9;
+    tip.style.left=Math.round(left)+"px";tip.style.top=Math.round(top)+"px";
+  }
+  function showTip(el){var def=el.getAttribute("data-def");if(!def)return;tip.textContent=def;tip.classList.add("show");tipFor=el;positionTip(el);}
+  function hideTip(){tip.classList.remove("show");tipFor=null;}
+  function closestTerm(t){return t&&t.closest?t.closest(".term"):null;}
+  document.addEventListener("mouseover",function(e){var t=closestTerm(e.target);if(t)showTip(t);});
+  document.addEventListener("mouseout",function(e){var t=closestTerm(e.target);if(t&&(!e.relatedTarget||!t.contains(e.relatedTarget))&&tipFor===t)hideTip();});
+  document.addEventListener("focusin",function(e){var t=closestTerm(e.target);if(t)showTip(t);});
+  document.addEventListener("focusout",function(e){var t=closestTerm(e.target);if(t&&tipFor===t)hideTip();});
+  document.addEventListener("click",function(e){var t=closestTerm(e.target);if(t){if(tipFor===t)hideTip();else showTip(t);}else if(tipFor)hideTip();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&tipFor)hideTip();else if((e.key==="Enter"||e.key===" ")){var t=closestTerm(e.target);if(t){e.preventDefault();if(tipFor===t)hideTip();else showTip(t);}}});
+  window.addEventListener("scroll",function(){if(tipFor)positionTip(tipFor);},true);
+  window.addEventListener("resize",function(){if(tipFor)positionTip(tipFor);});
+
+  function showOnly(id){["welcomePanel","briefPanel","tradePanel","resultPanel","endPanel","donePanel"].forEach(function(p){$(p).classList[p===id?"remove":"add"]("hidden");});}
+  function showWelcome(){renderProgress();showOnly("welcomePanel");glossify($("welcomePanel"));}
+  function money(x){return (x<0?"−$":"$")+Math.abs(Math.round(x)).toLocaleString();}
+  function allocN(){var s=0;Object.keys(book).forEach(function(k){s+=book[k];});return s;}
+  function pnlUnder(scnKey){var sc=SCN[scnKey],p=0;Object.keys(book).forEach(function(k){var b=BONDS[k],y0=BASEY[k];var d=sc.fn(b.yrs)+(b.corp?sc.spread:0);p+=(price(b.cpn,b.yrs,Math.max(0.0005,y0+d))-price(b.cpn,b.yrs,y0))*book[k];});return p;}
+  function ratePnl(bp){var p=0;Object.keys(book).forEach(function(k){var b=BONDS[k],y0=BASEY[k];p+=(price(b.cpn,b.yrs,Math.max(0.0005,y0+bp))-price(b.cpn,b.yrs,y0))*book[k];});return p;}
+  function wdur(){var pv=0,dw=0;Object.keys(book).forEach(function(k){var b=BONDS[k];var p=price(b.cpn,b.yrs,BASEY[k]);var v=p*book[k];pv+=v;dw+=modDur(b.cpn,b.yrs,BASEY[k])*v;});return pv?dw/pv:0;}
+  function bookValue(){var pv=0;Object.keys(book).forEach(function(k){var b=BONDS[k];pv+=price(b.cpn,b.yrs,BASEY[k])*book[k];});return pv;}
+  function creditPct(){var pv=0,cr=0;Object.keys(book).forEach(function(k){var b=BONDS[k];var v=price(b.cpn,b.yrs,BASEY[k])*book[k];pv+=v;if(b.corp)cr+=v;});return pv?100*cr/pv:0;}
+
+  function renderProgress(){var el=$("progress");el.innerHTML="";MISSIONS.forEach(function(_,i){var d=document.createElement("div");d.className="pip"+(i<mi?" done":i===mi?" now":"");el.appendChild(d);});$("mnum").textContent=Math.min(mi+1,MISSIONS.length);$("mtot").textContent=MISSIONS.length;$("score").textContent=money(score);}
+
+  function showBrief(){var m=MISSIONS[mi];renderProgress();
+    $("briefKicker").textContent="Mission "+(mi+1)+" briefing";$("mtitle").textContent=m.title;
+    $("plain").innerHTML="<b>Your job:</b> "+m.plain;
+    $("briefBody").innerHTML="<p>"+m.body+"</p>";$("learn").innerHTML="<b>What you are learning:</b> "+m.learn;$("goal").innerHTML="<b>Goal:</b> "+m.goalText;
+    showOnly("briefPanel");
+    glossify($("briefPanel"));}
+
+  function startMission(){var m=MISSIONS[mi];book={};m.tradable.forEach(function(k){book[k]=(m.start&&m.start[k])||0;});
+    var tut=$("tutorial");
+    if(m.tutorial){tut.innerHTML=m.tutorial;tut.classList.remove("hidden");$("explain").open=true;}
+    else{tut.innerHTML="";tut.classList.add("hidden");$("explain").open=false;}
+    $("mathcard").open=false;
+    $("signal").innerHTML=m.known?("<b>This meeting's move:</b> "+SCN[m.scenario].label+", "+SCN[m.scenario].note):("<b>Signal.</b> "+m.signal+" (the actual move is revealed when you lock in)");
+    $("tradeHint").textContent=m.hint||"";$("bookSize").textContent=BOOK;
+    renderRows();updatePreview();
+    showOnly("tradePanel");
+    glossify(tut);glossify($("signal"));glossify($("rows"));glossify($("tradeHint"));}
+
+  function renderRows(){var m=MISSIONS[mi],tb=$("rows");tb.innerHTML="";
+    m.tradable.forEach(function(k){var b=BONDS[k];var p=price(b.cpn,b.yrs,BASEY[k]),d=modDur(b.cpn,b.yrs,BASEY[k]);
+      var tr=document.createElement("tr");
+      tr.innerHTML='<td class="bond">'+b.name+'<span class="tenor">'+(b.yrs<1?b.yrs*12+"-mo":b.yrs+"-yr")+(b.corp?", credit":"")+'</span></td>'+
+        '<td>'+(BASEY[k]*100).toFixed(2)+'%</td><td>'+p.toFixed(2)+'</td><td>'+d.toFixed(2)+'</td>'+
+        '<td><span class="qty">'+
+          '<button class="fine minus" data-k="'+k+'" data-s="-1" aria-label="one fewer unit of '+b.name+'">−</button>'+
+          '<input class="qin" id="q_'+k+'" type="number" inputmode="numeric" min="0" max="'+BOOK+'" step="1" value="'+book[k]+'" data-k="'+k+'" aria-label="units of '+b.name+'">'+
+          '<button class="fine plus" data-k="'+k+'" data-s="1" aria-label="one more unit of '+b.name+'">+</button>'+
+        '</span></td>'+
+        '<td id="val_'+k+'">'+money(p*book[k])+'</td>';
+      tb.appendChild(tr);});
+    tb.querySelectorAll("button.fine").forEach(function(bt){bt.addEventListener("click",function(){var k=this.dataset.k,s=+this.dataset.s;
+      if(s>0&&allocN()>=BOOK)return; if(s<0&&book[k]<=0)return;
+      book[k]=Math.max(0,(book[k]||0)+s);$("q_"+k).value=book[k];updateRowValue(k);updatePreview();});});
+    tb.querySelectorAll("input.qin").forEach(function(inp){
+      inp.addEventListener("input",function(){var k=this.dataset.k;
+        var raw=this.value.replace(/[^0-9]/g,"");
+        if(this.value!==raw)this.value=raw;
+        var v=raw===""?0:parseInt(raw,10);if(isNaN(v)||v<0)v=0;
+        var maxT=BOOK-(allocN()-(book[k]||0));
+        if(v>maxT){v=maxT;this.value=String(v);}
+        book[k]=v;updateRowValue(k);updatePreview();});
+      inp.addEventListener("blur",function(){this.value=String(book[this.dataset.k]||0);});
+      inp.addEventListener("focus",function(){this.select();});
+    });}
+  function updateRowValue(k){var b=BONDS[k];$("val_"+k).innerHTML=money(price(b.cpn,b.yrs,BASEY[k])*book[k]);}
+
+  function updatePreview(){var n=allocN(),full=(n===BOOK);
+    $("allocN").textContent=n;$("allocFill").style.width=Math.min(100,100*n/BOOK)+"%";
+    var msg=$("allocMsg");
+    if(full){msg.textContent="fully invested";msg.className="";}
+    else if(n<BOOK){msg.textContent="allocate "+(BOOK-n)+" more";msg.className="";}
+    else{msg.textContent="over by "+(n-BOOK)+", sell some";msg.className="over";}
+    $("lockIn").disabled=!full;
+    $("pvDur").textContent=wdur().toFixed(2)+" yrs";
+    var up=ratePnl(0.01),dn=ratePnl(-0.01);
+    var upEl=$("pvUp");upEl.textContent=money(up);upEl.className="v "+(up>=0?"up":"down");
+    var dnEl=$("pvDown");dnEl.textContent=money(dn);dnEl.className="v "+(dn>=0?"up":"down");
+    var m=MISSIONS[mi];
+    if(m.tradable.indexOf("corp")>=0){$("pvDownL").textContent="In credit (corporate)";var c=creditPct();var ce=$("pvDown");ce.textContent=c.toFixed(0)+"%";ce.className="v "+(c>40?"down":"");}
+    else{$("pvDownL").textContent="If rates −1%";}
+    $("pvUpL").textContent="If rates +1%";
+    // fine-button gating
+    $("rows").querySelectorAll("button.fine.plus").forEach(function(b){b.disabled=full;});
+    $("rows").querySelectorAll("button.fine.minus").forEach(function(b){b.disabled=(book[b.dataset.k]||0)<=0;});
+    renderMath();}
+
+  function renderMath(){var m=MISSIONS[mi];
+    var h="<p style='margin-top:0'>Two formulas run this desk. Prices are quoted per $100 of face.</p>";
+    h+="<p class='mathf'>price = Σ over each year t of [ coupon ÷ (1 + y)^t ] + face ÷ (1 + y)^N</p>";
+    h+="<p>The price is just the present value of every payment. Each future coupon and the final face amount is discounted back by the yield y, and payments further out are discounted harder. That is why a higher yield means a lower price.</p>";
+    h+="<p class='mathf'>modified duration ≈ % the price falls if the yield rises by 1 point</p>";
+    h+="<p>Duration is the average time to get your money back, weighted by present value and then divided by (1 + y). Longer bonds pay you back later, so they carry more duration and their prices swing more.</p>";
+    var held=m.tradable.filter(function(k){return book[k]>0;});
+    if(held.length){
+      h+="<p style='font-weight:600;margin-bottom:2px'>Your book right now, worked out:</p><ul class='mathul'>";
+      held.forEach(function(k){var b=BONDS[k];var y=BASEY[k];var p=price(b.cpn,b.yrs,y),d=modDur(b.cpn,b.yrs,y);
+        h+="<li>"+b.name+": y = "+(y*100).toFixed(2)+"%, price = "+p.toFixed(2)+", duration ≈ "+d.toFixed(2)+", × "+book[k]+" units = $"+Math.round(p*book[k]).toLocaleString()+"</li>";});
+      h+="</ul>";
+      var D=wdur(),val=bookValue(),est=-val*(D/100);
+      h+="<p>Book value ≈ $"+Math.round(val).toLocaleString()+", weighted duration ≈ "+D.toFixed(2)+" years. A +1% rate move should cost about value × duration ÷ 100 ≈ "+money(est)+", and the model shows "+money(ratePnl(0.01))+" (a touch gentler, because of convexity).</p>";
+    }else{h+="<p>Place some units above and this panel fills in with your book's worked numbers.</p>";}
+    $("mathbody").innerHTML=h;}
+
+  function renderMcq(m){var w=$("mcqWrap");w.innerHTML="";if(!m.mcq)return;
+    var q=m.mcq;var box=document.createElement("div");box.className="mcq";
+    box.innerHTML="<div class='mcqq'><span class='qk'>Quick check</span>"+q.q+"</div><div class='mcqops'></div><div class='mcqfb' aria-live='polite'></div>";
+    var ops=box.querySelector(".mcqops"),fb=box.querySelector(".mcqfb");
+    q.options.forEach(function(opt,i){var b=document.createElement("button");b.type="button";b.className="mcqop";b.textContent=opt;
+      b.addEventListener("click",function(){if(box.getAttribute("data-done"))return;box.setAttribute("data-done","1");
+        Array.prototype.forEach.call(ops.children,function(c,ci){c.disabled=true;if(ci===q.answer)c.classList.add("correct");});
+        if(i!==q.answer)b.classList.add("wrong");
+        fb.className="mcqfb "+(i===q.answer?"ok":"no");
+        fb.innerHTML=(i===q.answer?"<b>Correct.</b> ":"<b>Not quite.</b> ")+q.explain;
+        glossify(fb);});
+      ops.appendChild(b);});
+    w.appendChild(box);glossify(box.querySelector(".mcqq"));}
+
+  function lockIn(){var m=MISSIONS[mi];if(allocN()!==BOOK)return;
+    var pnl=pnlUnder(m.scenario);var pass=m.goal({pnl:pnl});score+=pnl;
+    var sc=SCN[m.scenario],movers=[];
+    m.tradable.forEach(function(k){if(!book[k])return;var b=BONDS[k],y0=BASEY[k];var d=sc.fn(b.yrs)+(b.corp?sc.spread:0);
+      movers.push({name:b.name,chg:(price(b.cpn,b.yrs,Math.max(0.0005,y0+d))-price(b.cpn,b.yrs,y0))*book[k]});});
+    movers.sort(function(a,c){return Math.abs(c.chg)-Math.abs(a.chg);});var top=movers[0];
+    $("resultBox").className="result "+(pass?"win":"lose");$("rtitle").textContent=pass?"Mission cleared":"Missed the goal";
+    $("rbody").innerHTML="<p>The move: <b>"+SCN[m.scenario].label+"</b>, "+SCN[m.scenario].note+". Your book moved <b>"+money(pnl)+"</b>."+(top?(" Biggest mover: <b>"+top.name+"</b> at "+money(top.chg)+"."):"")+"</p><p style='font-size:13px;color:var(--muted)'>Running desk P&amp;L: "+money(score)+"</p>";
+    $("coach").innerHTML="<b>Why:</b> "+m.coach();
+    renderMcq(m);
+    var acts=$("resultActions");acts.innerHTML="";
+    if(pass){var nb=document.createElement("button");nb.className="go";nb.textContent=(mi<MISSIONS.length-1)?"Next mission":"Close the desk";nb.onclick=function(){passed++;mi++;if(mi>=MISSIONS.length)showEnd();else showBrief();};acts.appendChild(nb);}
+    else{var rb=document.createElement("button");rb.className="go";rb.textContent="Retry mission";rb.onclick=function(){score-=pnl;startMission();};acts.appendChild(rb);
+      var sk=document.createElement("button");sk.className="ghost";sk.textContent="Take the loss and move on";sk.onclick=function(){mi++;if(mi>=MISSIONS.length)showEnd();else showBrief();};acts.appendChild(sk);}
+    showOnly("resultPanel");renderProgress();
+    glossify($("rbody"));glossify($("coach"));}
+
+  function rankFor(p){return p>=6?"Head Trader":p===5?"Senior Trader":p>=3?"Desk Trader":p>=1?"Junior Trader":"Back to the training desk";}
+  function showEnd(){renderProgress();$("mnum").textContent=MISSIONS.length;
+    showOnly("endPanel");
+    $("grade").innerHTML="Missions cleared: <b>"+passed+" of "+MISSIONS.length+"</b>, desk P&amp;L <b>"+money(score)+"</b>, rank <b>"+rankFor(passed)+"</b>.";
+    glossify($("endPanel"));}
+
+  function showDone(){renderProgress();
+    showOnly("donePanel");
+    $("doneBig").innerHTML="When rates rise, bond prices fall, and the longer the bond, the more it moves. Every mission was the same lever, <b>duration</b>, played against where rates were heading, with one added catch: extra yield always comes with extra risk that arrives at the worst possible moment.";
+    $("doneCleared").textContent=passed+" / "+MISSIONS.length;
+    $("doneScore").textContent=money(score);
+    $("doneRank").textContent=rankFor(passed);
+    glossify($("doneBig"));}
+
+  $("startGame").addEventListener("click",showBrief);
+  $("startMission").addEventListener("click",startMission);
+  $("lockIn").addEventListener("click",lockIn);
+  $("finishBtn").addEventListener("click",showDone);
+  $("backToDraft").addEventListener("click",function(){showOnly("endPanel");});
+  $("copyNote").addEventListener("click",function(){var box=$("reflection"),txt=box.value,msg=$("copiedMsg");
+    function ok(){msg.classList.remove("hidden");setTimeout(function(){msg.classList.add("hidden");},2200);}
+    function legacy(){box.focus();box.select();try{document.execCommand("copy");}catch(e){}ok();}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,legacy);}
+    else{legacy();}});
+  var ta=$("reflection"),wc=$("wordct");
+  ta.addEventListener("input",function(){var n=this.value.trim()?this.value.trim().split(/\s+/).length:0;var inr=(n>=150&&n<=250);wc.textContent=n+" words"+(inr?" (in range)":"");wc.className="wordct"+(inr?" inrange":"");});
+  showWelcome();
+})();
+</script>
+
+</body>
+</html>
